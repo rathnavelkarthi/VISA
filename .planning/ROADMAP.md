@@ -12,7 +12,7 @@ This roadmap defines the implementation of VisaFlow AI, an internal visa case pr
 
 - [x] **Phase 1: Foundation & Document Center** - Establish database, CRUD, and secure document upload/preview. (completed 2026-06-03)
 - [x] **Phase 2: Intelligent OCR & Verification** - Implement LLM-based OCR extraction and correction logs UI. (completed 2026-06-03)
-- [ ] **Phase 3: AI Validation Engine & Risk Scoring** - Establish compliance rule checks and unified case risk scores.
+- [x] **Phase 3: AI Validation Engine & Risk Scoring** - Establish compliance rule checks and unified case risk scores. (completed 2026-06-03)
 
 ## Phase Details
 
@@ -68,4 +68,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Foundation & Document Center | 0/3 | Complete    | 2026-06-03 |
 | 2. Intelligent OCR & Verification | 0/2 | Complete    | 2026-06-03 |
-| 3. AI Validation Engine & Risk Scoring | 0/2 | Not started | - |
+| 3. AI Validation Engine & Risk Scoring | 0/2 | Complete    | 2026-06-03 |
