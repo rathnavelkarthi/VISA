@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '@/components/sidebar';
 import DocumentViewer from '@/components/document-viewer';
 import { VCMSDB, VisaCase, Applicant, ChecklistItem, DocumentRecord, OCRExtraction } from '@/lib/db';
-import { FileText, ClipboardList, CheckCircle2, User, Landmark, ShieldAlert, ArrowLeft, UploadCloud } from 'lucide-react';
+import { FileText, ClipboardList, CheckCircle2, User, Landmark, ShieldAlert, ArrowLeft, UploadCloud, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { getNameSimilarity, isStatementStale, isPassportExpiringSoon, isPassportExpired } from '@/lib/validators';
 import Link from 'next/link';
 
 export default function CaseDetails({ params }: { params: { id: string } }) {
@@ -17,7 +18,7 @@ export default function CaseDetails({ params }: { params: { id: string } }) {
   const [selectedDoc, setSelectedDoc] = useState<DocumentRecord | null>(null);
   const [selectedDocType, setSelectedDocType] = useState<string>('');
   const [extractions, setExtractions] = useState<OCRExtraction[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'checklist'>('checklist');
+  const [activeTab, setActiveTab] = useState<'overview' | 'checklist' | 'ai_analysis'>('checklist');
 
   // Notes state
   const [notes, setNotes] = useState<any[]>([]);
@@ -218,7 +219,7 @@ export default function CaseDetails({ params }: { params: { id: string } }) {
                     : 'border-transparent text-slate-500 hover:text-slate-300'
                 }`}
               >
-                Document Checklist
+                Checklist
               </button>
               <button
                 onClick={() => setActiveTab('overview')}
@@ -228,7 +229,17 @@ export default function CaseDetails({ params }: { params: { id: string } }) {
                     : 'border-transparent text-slate-500 hover:text-slate-300'
                 }`}
               >
-                Case Notes & Logs
+                Notes & Logs
+              </button>
+              <button
+                onClick={() => setActiveTab('ai_analysis')}
+                className={`flex-1 py-3.5 text-center text-xs font-semibold uppercase tracking-wider border-b-2 transition-all ${
+                  activeTab === 'ai_analysis'
+                    ? 'border-indigo-500 text-indigo-400 bg-slate-900/20'
+                    : 'border-transparent text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                AI Analysis
               </button>
             </div>
 
@@ -402,6 +413,175 @@ export default function CaseDetails({ params }: { params: { id: string } }) {
                   </div>
                 </div>
               )}
+
+              {activeTab === 'ai_analysis' && (() => {
+                // Calculate dynamic validation results from database states
+                const passportDoc = documents.find(d => d.document_type === 'Passport');
+                const statementDoc = documents.find(d => d.document_type === 'Bank Statement');
+
+                const passportExts = passportDoc ? VCMSDB.getExtractions(passportDoc.id) : [];
+                const statementExts = statementDoc ? VCMSDB.getExtractions(statementDoc.id) : [];
+
+                const passportNumField = passportExts.find(e => e.field_name === 'Passport Number')?.field_value || '';
+                const passportExpiryField = passportExts.find(e => e.field_name === 'Expiry Date')?.field_value || '';
+                const passportNameField = passportExts.find(e => e.field_name === 'Name')?.field_value || '';
+
+                const bankHolderField = statementExts.find(e => e.field_name === 'Account Holder')?.field_value || '';
+                const bankAvgField = statementExts.find(e => e.field_name === 'Average Balance')?.field_value || '';
+                const bankClsField = statementExts.find(e => e.field_name === 'Closing Balance')?.field_value || '';
+
+                const rulesChecks = [];
+
+                // 1. Passport Expiry
+                if (passportExpiryField) {
+                  const expired = isPassportExpired(passportExpiryField);
+                  const nearExpiry = isPassportExpiringSoon(passportExpiryField, visaCase.travel_date);
+                  
+                  if (expired) {
+                    rulesChecks.push({ name: 'Passport Expiry', status: 'Critical', details: 'Passport is expired.', resolution: 'Provide new passport.' });
+                  } else if (nearExpiry) {
+                    rulesChecks.push({ name: 'Passport Expiry', status: 'Warning', details: 'Expires within 6 months of travel.', resolution: 'Check country entry requirements.' });
+                  } else {
+                    rulesChecks.push({ name: 'Passport Expiry', status: 'Passed', details: `Valid until ${passportExpiryField}`, resolution: 'No action.' });
+                  }
+                } else {
+                  rulesChecks.push({ name: 'Passport Expiry', status: 'Pending', details: 'Passport document not uploaded or parsed.', resolution: 'Upload Passport.' });
+                }
+
+                // 2. Name Mismatch check
+                if (passportNameField && bankHolderField) {
+                  const similarity = getNameSimilarity(passportNameField, bankHolderField);
+                  if (similarity < 85) {
+                    rulesChecks.push({
+                      name: 'Name Mismatch Check',
+                      status: 'Warning',
+                      details: `Name similarity is ${similarity}% (Passport: "${passportNameField}", Statement: "${bankHolderField}").`,
+                      resolution: 'Provide official marriage/name change certificate.'
+                    });
+                  } else {
+                    rulesChecks.push({
+                      name: 'Name Mismatch Check',
+                      status: 'Passed',
+                      details: `Match confidence score: ${similarity}%.`,
+                      resolution: 'No action.'
+                    });
+                  }
+                } else {
+                  rulesChecks.push({
+                    name: 'Name Mismatch Check',
+                    status: 'Pending',
+                    details: 'Awaiting passport and statement parsed values.',
+                    resolution: 'Upload and approve both documents.'
+                  });
+                }
+
+                // 3. Statement Stale Check
+                if (statementDoc) {
+                  const isStale = isStatementStale(statementDoc.uploaded_at);
+                  if (isStale) {
+                    rulesChecks.push({ name: 'Statement Recency', status: 'Warning', details: 'Bank statement is older than 30 days.', resolution: 'Request fresh statement.' });
+                  } else {
+                    rulesChecks.push({ name: 'Statement Recency', status: 'Passed', details: 'Statement is within 30 days of submission.', resolution: 'No action.' });
+                  }
+                } else {
+                  rulesChecks.push({ name: 'Statement Recency', status: 'Pending', details: 'Bank statement not uploaded.', resolution: 'Upload Bank Statement.' });
+                }
+
+                // 4. Large Deposit Spike Check
+                if (bankAvgField && bankClsField) {
+                  const avg = parseFloat(bankAvgField);
+                  const cls = parseFloat(bankClsField);
+                  if (cls > (avg * 2)) {
+                    rulesChecks.push({
+                      name: 'Transaction Trend Analysis',
+                      status: 'Warning',
+                      details: `Closing balance (${bankClsField}) is double the average (${bankAvgField}).`,
+                      resolution: 'Flagged for unexplained lump-sum deposits.'
+                    });
+                  } else {
+                    rulesChecks.push({
+                      name: 'Transaction Trend Analysis',
+                      status: 'Passed',
+                      details: 'No unexplained spikes detected.',
+                      resolution: 'No action.'
+                    });
+                  }
+                } else {
+                  rulesChecks.push({
+                    name: 'Transaction Trend Analysis',
+                    status: 'Pending',
+                    details: 'Awaiting parsed average/closing balances.',
+                    resolution: 'Upload and approve Bank Statement.'
+                  });
+                }
+
+                // Compute aggregate risk
+                let riskScore = 'Low';
+                let riskColorClass = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                
+                const hasCritical = rulesChecks.some(c => c.status === 'Critical');
+                const hasWarning = rulesChecks.some(c => c.status === 'Warning');
+
+                if (hasCritical) {
+                  riskScore = 'Critical';
+                  riskColorClass = 'bg-rose-500/10 text-rose-500 border border-rose-500/20 animate-pulse';
+                } else if (hasWarning) {
+                  const warningsCount = rulesChecks.filter(c => c.status === 'Warning').length;
+                  riskScore = warningsCount >= 2 ? 'High' : 'Medium';
+                  riskColorClass = warningsCount >= 2
+                    ? 'bg-rose-500/10 text-rose-450 border border-rose-500/20'
+                    : 'bg-amber-500/10 text-amber-400 border border-amber-500/20';
+                }
+
+                return (
+                  <div className="space-y-6">
+                    {/* Risk Badge Card */}
+                    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">AI Case Risk Level</h4>
+                        <div className="text-sm text-slate-350 mt-1">
+                          Calculated based on {rulesChecks.filter(c => c.status !== 'Passed' && c.status !== 'Pending').length} active flags.
+                        </div>
+                      </div>
+                      <span className={`px-4 py-2 rounded-xl text-sm font-extrabold uppercase tracking-widest ${riskColorClass}`}>
+                        {riskScore} Risk
+                      </span>
+                    </div>
+
+                    {/* Rules Checklists */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-semibold text-slate-500 uppercase">Automated Validation Rules</h4>
+                      
+                      <div className="space-y-2.5">
+                        {rulesChecks.map((rule) => (
+                          <div key={rule.name} className="bg-slate-900 border border-slate-850 p-4 rounded-xl space-y-2">
+                            <div className="flex justify-between items-center">
+                              <h5 className="text-sm font-semibold text-slate-200">{rule.name}</h5>
+                              <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
+                                rule.status === 'Passed'
+                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                  : rule.status === 'Critical'
+                                  ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
+                                  : rule.status === 'Warning'
+                                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                                  : 'bg-slate-800 text-slate-500 border border-slate-750'
+                              }`}>
+                                {rule.status}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400">{rule.details}</p>
+                            {rule.status !== 'Passed' && (
+                              <div className="text-[10px] text-indigo-400 bg-indigo-500/5 p-2 rounded border border-indigo-500/10">
+                                <span className="font-semibold">Recommendation:</span> {rule.resolution}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
