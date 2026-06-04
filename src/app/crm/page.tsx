@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '@/components/sidebar';
 import type { Applicant, VisaCase } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 import { Search, UserPlus, FileText, ChevronRight, Mail, Phone, Calendar, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { calculateVisaEligibility, recommendCountries } from '@/lib/validators';
@@ -66,7 +67,18 @@ export default function LeadCRM() {
   };
 
   useEffect(() => {
-    setTimeout(reloadAll, 0);
+    const checkSession = async () => {
+      if (supabase) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          window.location.href = '/login';
+          return;
+        }
+      }
+      setTimeout(reloadAll, 0);
+    };
+
+    checkSession();
   }, []);
 
   const handleRoleChange = (newRole: string) => {
