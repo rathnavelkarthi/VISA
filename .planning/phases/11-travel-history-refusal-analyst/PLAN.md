@@ -1,0 +1,20 @@
+# Phase 11 Plan: Travel History & AI Refusal Analyst
+
+Extend the applicant record with a structured travel history ledger and add an AI-powered refusal analyst that ingests rejection letters, extracts grounds, and emits corrective recommendations. Reuses the Phase 2 OCR/LLM `/api/extract` pattern and Phase 3 validation hooks. UI follows BMW M-Design tokens already in `src/app/globals.css`.
+
+## Scope of Work
+- **Database Schema Upgrades**: In `src/lib/db.ts`, add `TravelRecord { id, country, visa_type, entry_date, exit_date, status: 'approved'|'rejected'|'overstay', rejection_reason?, notes }`. Extend `Applicant` with `travel_history: TravelRecord[]`. Add `RefusalAnalysis { id, case_id, applicant_id, file_url, raw_text, parsed_grounds: string[], corrective_steps: string[], severity: 'low'|'medium'|'high', analyzed_at }`. Add `VCMSDB.refusal_analyses: RefusalAnalysis[]` + CRUD methods: `addTravelRecord(applicantId, record)`, `updateTravelRecord`, `deleteTravelRecord`, `createRefusalAnalysis`, `getRefusalAnalysesByCase(caseId)`. Seed 2 sample travel records and 1 refusal analysis on existing applicants.
+- **Travel History Module**: New route `src/app/applicants/[id]/travel/page.tsx` — server component fetching applicant, rendering uppercase header `TRAVEL HISTORY`, M-tricolor stripe, and a `rounded-none` table (columns: COUNTRY, VISA TYPE, ENTRY, EXIT, STATUS, REASON, ACTIONS). Add `src/components/travel-record-form.tsx` (client) for add/edit (modal/inline) with date inputs + status select. Wire to API route `src/app/api/applicants/[id]/travel/route.ts` exposing `GET`, `POST`, `PATCH`, `DELETE` (use validators from `src/lib/validators.ts` — add `validateTravelRecord`). Status badges: approved=green, rejected=red, overstay=amber on dark canvas.
+- **Refusal Analysis Module**: New route `src/app/cases/[id]/refusal/page.tsx` with two-pane layout — left: drag-drop upload (`<input type="file" accept=".pdf,.png,.jpg">`) + previous analyses list; right: analysis output (grounds list, corrective steps as numbered cards, severity chip). Client component `src/components/refusal-uploader.tsx` posts file to new API `src/app/api/refusal-analyze/route.ts`. That route: (1) extracts text via existing `/api/extract` LLM pattern, (2) sends prompt "Parse this visa refusal letter. Return JSON {grounds: string[], fixes: string[], severity}", (3) persists via `db.createRefusalAnalysis`, (4) returns analysis. Add `src/app/api/cases/[id]/refusal/route.ts` for `GET` list.
+- **UI Styling**: BMW M-Design constraints (dark canvas `bg-zinc-950`, uppercase tracking-wider headers, `rounded-none` cards/buttons, M-tricolor stripes via existing `.m-stripe` utility, mono font for dates/IDs). Add sidebar entry "TRAVEL & REFUSALS" in `src/components/sidebar.tsx` linking to `/applicants` with sub-context, plus contextual nav tabs on applicant/case detail pages ("OVERVIEW | DOCUMENTS | TRAVEL | REFUSAL").
+
+## Verification Tasks
+- [ ] `npm run build` succeeds with no TypeScript errors after schema + route additions.
+- [ ] Navigate to `/applicants/[id]/travel` — table renders, "ADD RECORD" opens form, submit persists via POST and re-renders row.
+- [ ] Edit and delete travel record round-trip through PATCH/DELETE; status badge colors match (approved/rejected/overstay).
+- [ ] Navigate to `/cases/[id]/refusal` — upload a sample rejection letter (PDF/image), `/api/refusal-analyze` returns `{ grounds, fixes, severity }` and UI renders numbered corrective steps.
+- [ ] Previous analyses list on the refusal page populates from `GET /api/cases/[id]/refusal`.
+- [ ] `validateTravelRecord` rejects empty country, invalid dates (entry > exit), and unknown status values.
+- [ ] Sidebar shows "TRAVEL & REFUSALS"; applicant/case detail pages show contextual tabs with active-state M-tricolor underline.
+- [ ] All new pages/components use `rounded-none`, uppercase headers, dark canvas — no rounded corners or light backgrounds introduced.
+- [ ] Seed data visible: existing applicants show 2 travel records; one case shows 1 prior refusal analysis on load.

@@ -12,29 +12,34 @@ Streamline internal visa case processing and eliminate document verification err
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] **APPL-MGMT**: Create, read, update, and search applicant profiles containing passport, contact, and address details. (Validated in Milestone v2.0)
+- [x] **CASE-MGMT**: Manage multiple visa cases per applicant with assignable officers, statuses, and checklist completion tracking. (Validated in Milestone v2.0)
+- [x] **REQ-ENGINE**: Country Requirement Engine allowing admins to define rules and mandatory document sets per country and visa type. (Validated in Milestone v2.0)
+- [x] **CHECKLIST**: Auto-generate visa document checklists based on country rules and automatically track document statuses. (Validated in Milestone v2.0)
+- [x] **DOC-MGMT**: Upload, preview, version, and manage support documents (PDF, JPG, PNG) with full audit trail. (Validated in Milestone v2.0)
+- [x] **OCR-EXTRACT**: Extract structured data from uploaded files (Passports, Bank Statements, Salary Slips, ITR, etc.) using AI OCR. (Validated in Milestone v2.0)
+- [x] **AI-VALIDATE**: Perform automated checks (expiry, name mismatch, stale statement detection) and output a case risk score. (Validated in Milestone v2.0)
+- [x] **TIMELINE-NOTES**: Log all case history events in an audit timeline and support internal staff notes. (Validated in Milestone v2.0)
+- [x] **DASHBOARD**: View aggregate case stats (Total, Active, Pending, Approved), filters, and task lists. (Validated in Milestone v2.0)
+- [x] **REPORTING**: Generate reports on case counts, approval rates, agent performance, and document completion metrics. (Validated in Milestone v2.0)
 
 ### Active
 
-- [ ] **APPL-MGMT**: Create, read, update, and search applicant profiles containing passport, contact, and address details.
-- [ ] **CASE-MGMT**: Manage multiple visa cases per applicant with assignable officers, statuses, and checklist completion tracking.
-- [ ] **REQ-ENGINE**: Country Requirement Engine allowing admins to define rules and mandatory document sets per country and visa type.
-- [ ] **CHECKLIST**: Auto-generate visa document checklists based on country rules and automatically track document statuses.
-- [ ] **DOC-MGMT**: Upload, preview, version, and manage support documents (PDF, JPG, PNG) with full audit trail.
-- [ ] **OCR-EXTRACT**: Extract structured data from uploaded files (Passports, Bank Statements, Salary Slips, ITR, etc.) using AI OCR.
-- [ ] **AI-VALIDATE**: Perform automated checks (expiry, name mismatch, stale statement detection) and output a case risk score.
-- [ ] **TIMELINE-NOTES**: Log all case history events in an audit timeline and support internal staff notes.
-- [ ] **DASHBOARD**: View aggregate case stats (Total, Active, Pending, Approved), filters, and task lists.
-- [ ] **REPORTING**: Generate reports on case counts, approval rates, agent performance, and document completion metrics.
+- [x] **CRM-PIPELINE**: Kanban Board Lead CRM showing Lead statuses (New Lead, Contacted, Interested, Documents Pending, Processing, Approved, Rejected). (Validated in Milestone v3.0)
+- [x] **ELIGIBILITY-AI**: Profile-based Eligibility Checker scoring applicant profiles and detailing strengths, weaknesses, and optimization rules. (Validated in Milestone v3.0)
+- [x] **REC-ENGINE**: Dynamic Country Recommendation scoring country ease-of-visa match. (Validated in Milestone v3.0)
+- [ ] **TRAVEL-HISTORY**: Travel History database track and previous visa builder.
+- [ ] **REJECTION-AI**: AI Rejection letter parsing and resolution rule suggestion interface.
+- [ ] **GENERATORS-AI**: Auto-generate cover letters (Tourist, Business, Invitation) and embassy Q&A interview prep sheets.
+- [ ] **DASHBOARD-REV**: Financial Revenue Dashboard tracking monthly cases, revenue stats, approvals, and post-landing upsells.
+- [ ] **WHATSAPP-REM**: Automated WhatsApp reminders simulator for missing documents checklist.
+- [ ] **APPT-TRACK**: VFS/embassy biometrics and interview calendar date tracking.
 
 ### Out of Scope
 
-- **Client Portal** — Deferred to Phase 2 to focus on internal team workflow efficiency first.
-- **WhatsApp Uploads / Email Parsing** — Deferred to Phase 2 to establish core upload UI/UX first.
-- **Auto Cover Letter Generator** — Deferred to Phase 2 as a secondary enhancement.
-- **Auto Forms & Embassy Tracking** — Deferred to Phase 2; manual forms are sufficient for the MVP.
-- **AI Visa Consultant / Chatbot** — Deferred to Phase 3; focus on deterministic checks first.
-- **Mobile App / MRZ Scanner App** — Deferred to Phase 3; desktop web is the primary workspace.
+- **AI Visa Consultant / Chatbot** — Focus on deterministic checklist validation and scoring instead of chat-based agents.
+- **Mobile App / MRZ Scanner App** — Desktop web remains the primary workspace for consultants.
+- **University Student SOP Writing** — SOP templates are supported, but full custom SOP creation is out of scope.
 
 ## Context
 

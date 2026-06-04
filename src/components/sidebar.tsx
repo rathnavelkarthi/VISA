@@ -15,7 +15,7 @@ interface SidebarProps {
 export default function Sidebar(_props: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [userEmail, setUserEmail] = useState('admin@visaflow.com');
+  const [userEmail, setUserEmail] = useState('admin@easyvisa.com');
   const [userRole, setUserRole] = useState('ADMIN');
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function Sidebar(_props: SidebarProps) {
       if (supabase) {
         const { data: { session } } = await supabase.auth.getSession();
         if (session && session.user) {
-          setUserEmail(session.user.email || 'admin@visaflow.com');
+          setUserEmail(session.user.email || 'admin@easyvisa.com');
           const savedRole = localStorage.getItem('vcms_sim_role') || 'admin';
           setUserRole(savedRole.replace('_', ' ').toUpperCase());
         }
@@ -77,10 +77,10 @@ export default function Sidebar(_props: SidebarProps) {
           <div className="flex h-5 w-2 flex-col">
             <div className="flex-1 bg-m-blue-light"></div>
             <div className="flex-1 bg-m-blue-dark"></div>
-            <div className="flex-1 bg-m-red"></div>
+            <div className="flex-1 bg-amber-500"></div>
           </div>
           <span className="font-display text-lg font-bold tracking-wider text-white uppercase">
-            VCMS
+            EASY VISA
           </span>
         </div>
         <button
@@ -113,14 +113,14 @@ export default function Sidebar(_props: SidebarProps) {
         {/* Brand Header */}
         <div className="h-16 flex items-center px-6 border-b border-hairline gap-3 justify-between">
           <div className="flex items-center gap-3">
-            {/* Simple BMW M Tricolor mini-badge */}
+            {/* Easy Visa brand mini-badge */}
             <div className="flex h-5 w-2 flex-col">
               <div className="flex-1 bg-m-blue-light"></div>
               <div className="flex-1 bg-m-blue-dark"></div>
-              <div className="flex-1 bg-m-red"></div>
+              <div className="flex-1 bg-amber-500"></div>
             </div>
             <span className="font-display text-xl font-bold tracking-wider text-white uppercase">
-              VCMS <span className="font-sans font-light text-muted text-xs tracking-normal normal-case">M-Intell</span>
+              EASY VISA <span className="font-sans font-light text-muted text-xs tracking-normal normal-case">Internal</span>
             </span>
           </div>
           <button

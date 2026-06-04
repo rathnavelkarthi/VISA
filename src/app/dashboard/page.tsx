@@ -56,25 +56,23 @@ export default function Dashboard() {
       <Sidebar currentRole={role} onRoleChange={handleRoleChange} />
 
       <main className="flex-1 flex flex-col min-h-screen lg:h-screen overflow-y-auto">
-        {/* Full-bleed automotive racetrack banner header */}
-        <div className="relative w-full h-28 sm:h-32 lg:h-36 bg-black overflow-hidden flex-shrink-0">
-          <img
-            src="/images/bmw_m_racetrack.png"
-            alt="BMW M racetrack banner"
-            className="w-full h-full object-cover opacity-60"
-          />
+        {/* Full-bleed abstract digital banner header */}
+        <div className="relative w-full h-28 sm:h-32 lg:h-36 bg-surface-soft/60 overflow-hidden flex-shrink-0 border-b border-hairline/60">
+          {/* Custom tech pattern instead of racetrack */}
+          <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(#3c3c3c_1px,transparent_1px)] [background-size:20px_20px]"></div>
+          <div className="absolute top-0 right-0 w-[400px] h-full bg-gradient-to-l from-m-blue-dark/5 to-transparent blur-md"></div>
           {/* Overlay gradient for text legibility */}
           <div className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/40 to-transparent"></div>
 
           {/* Header Info Overlay */}
           <div className="absolute bottom-3 sm:bottom-4 left-4 sm:left-6 right-4 sm:right-6 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2">
             <div className="min-w-0">
-              <span className="label-machined text-[9px] sm:text-[10px] text-m-blue-light tracking-widest block mb-1">OPERATIONS PIPELINE</span>
+              <span className="label-machined text-[9px] sm:text-[10px] text-m-blue-light tracking-widest block mb-1">EASY VISA GLOBAL</span>
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold text-white uppercase tracking-tight leading-none">
-                VISA CASE OPERATIONS
+                INTERNAL OPERATIONS PIPELINE
               </h1>
-              <p className="hidden sm:block text-body-strong font-light text-xs mt-1 max-w-lg">
-                Internal Case Management & Document Intelligence Pipeline
+              <p className="hidden sm:block text-body-strong font-light text-xs mt-1 max-w-lg uppercase tracking-wider font-mono text-[9px]">
+                Case Management, Verification Checklists & OCR Intelligence
               </p>
             </div>
 

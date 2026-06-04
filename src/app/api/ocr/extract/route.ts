@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { OCRExtractionService } from '@/lib/ocr-processor';
+import { getSupabaseAdmin } from '@/lib/supabase-server';
+
+export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,6 +18,29 @@ export async function POST(req: NextRequest) {
 
     // Trigger OCR parsing
     const fields = await OCRExtractionService.extract(fileUrl, documentType);
+
+    const admin = getSupabaseAdmin();
+
+    // Persist fields to database
+    const rows = Object.entries(fields).map(([name, data]) => ({
+      document_id: documentId,
+      field_name: name,
+      field_value: data.value,
+      confidence_score: data.confidence,
+    }));
+
+    if (rows.length > 0) {
+      const { error: insErr } = await admin.from('ocr_extractions').insert(rows);
+      if (insErr) {
+        console.error('Error inserting OCR extractions:', insErr.message);
+      }
+    }
+
+    // Mark document OCR status as completed
+    await admin
+      .from('documents')
+      .update({ ocr_status: 'completed' })
+      .eq('id', documentId);
 
     return NextResponse.json({
       success: true,

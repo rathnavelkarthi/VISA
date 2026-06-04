@@ -93,14 +93,14 @@ export default function LoginPage() {
           <div>
             <span className="label-machined text-[9px] text-m-blue-light tracking-widest block mb-1">SECURITY ACCESS GATEWAY</span>
             <h1 className="text-2xl font-display font-bold text-white uppercase tracking-tight leading-none">
-              ENGAGE PIPELINE
+              EASY VISA GATEWAY
             </h1>
           </div>
           
           <div className="flex h-6 w-3 flex-col shrink-0">
             <div className="flex-1 bg-m-blue-light"></div>
             <div className="flex-1 bg-m-blue-dark"></div>
-            <div className="flex-1 bg-m-red"></div>
+            <div className="flex-1 bg-amber-500"></div>
           </div>
         </div>
 
@@ -139,7 +139,7 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
-                  placeholder="e.g. admin@visaflow.com"
+                  placeholder="e.g. admin@easyvisa.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={loading || success}
@@ -200,7 +200,7 @@ export default function LoginPage() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => applyPreset('admin@visaflow.com', 'admin123')}
+                onClick={() => applyPreset('admin@easyvisa.com', 'admin123')}
                 className="p-2 border border-hairline/60 bg-surface-soft/40 hover:bg-surface-soft hover:border-white hover:text-white text-left transition-all duration-150 cursor-pointer font-mono"
                 style={{ borderRadius: '0px' }}
               >
@@ -208,12 +208,12 @@ export default function LoginPage() {
                   <ShieldAlert className="h-3 w-3 shrink-0" />
                   <span>Admin User</span>
                 </div>
-                <div className="text-[7.5px] text-muted uppercase truncate mt-0.5">admin@visaflow.com</div>
+                <div className="text-[7.5px] text-muted uppercase truncate mt-0.5">admin@easyvisa.com</div>
               </button>
 
               <button
                 type="button"
-                onClick={() => applyPreset('officer@visaflow.com', 'officer123')}
+                onClick={() => applyPreset('officer@easyvisa.com', 'officer123')}
                 className="p-2 border border-hairline/60 bg-surface-soft/40 hover:bg-surface-soft hover:border-white hover:text-white text-left transition-all duration-150 cursor-pointer font-mono"
                 style={{ borderRadius: '0px' }}
               >
@@ -221,7 +221,7 @@ export default function LoginPage() {
                   <Key className="h-3 w-3 shrink-0" />
                   <span>Visa Officer</span>
                 </div>
-                <div className="text-[7.5px] text-muted uppercase truncate mt-0.5">officer@visaflow.com</div>
+                <div className="text-[7.5px] text-muted uppercase truncate mt-0.5">officer@easyvisa.com</div>
               </button>
             </div>
           </div>
@@ -230,12 +230,12 @@ export default function LoginPage() {
         
         {/* Footer detail */}
         <div className="px-8 py-3 bg-surface-soft border-t border-hairline text-center text-[8.5px] font-mono text-muted uppercase tracking-wider">
-          VCMS SECURE ENVIRONMENT · SYSTEM VERSION 3.0
+          EASY VISA SECURE ENVIRONMENT · SYSTEM VERSION 3.0
         </div>
 
       </div>
 
-      {/* Racetrack styled bottom accents */}
+      {/* Easy Visa styled bottom accents */}
       <div className="absolute bottom-8 text-[9px] font-mono text-muted/30 uppercase tracking-widest text-center">
         VERIFYING CLIENT SECURITY PROTOCOLS AND ENFORCING DATA ISOLATION
       </div>
